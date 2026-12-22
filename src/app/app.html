@@ -1,0 +1,44 @@
+<header class="topbar">
+  <div>
+    <h1>Mi compra</h1>
+    <p class="meta">
+      {{ store.count() }} {{ store.count() === 1 ? 'item' : 'items' }}
+    </p>
+  </div>
+  <button type="button" class="ghost-btn" (click)="clearAll()" [disabled]="store.count() === 0">
+    Vaciar lista
+  </button>
+</header>
+
+<main class="list">
+  @for (item of store.items(); track item.id) {
+    <app-cart-item-row [item]="item" (removed)="removeItem($event)" />
+  } @empty {
+    <div class="empty">
+      <p class="empty-title">Tu lista está vacía</p>
+      <p>Toca <strong>Agregar</strong> para sumar tu primer producto.</p>
+    </div>
+  }
+</main>
+
+@if (lastRemoved(); as removed) {
+  <div class="toast" role="status">
+    <span class="toast-text">Eliminaste «{{ removed.item.name || 'Sin nombre' }}»</span>
+    <button type="button" (click)="undoRemove()">Deshacer</button>
+  </div>
+}
+
+<footer class="totals">
+  <div class="sum">
+    <span class="label">Total</span>
+    <strong class="amount">{{ store.total() | clp }}</strong>
+    @if (store.inCartItems().length > 0) {
+      <span class="sub">
+        En el carro: {{ store.inCartTotal() | clp }} ({{ store.inCartItems().length }}/{{ store.count() }})
+      </span>
+    }
+  </div>
+  <button type="button" class="add-btn" (click)="addItem()">
+    <span aria-hidden="true">+</span> Agregar
+  </button>
+</footer>
